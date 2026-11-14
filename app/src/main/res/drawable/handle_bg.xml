@@ -1,0 +1,9 @@
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 40% 透明度 (#66) + 深灰色 (#555555) -->
+    <solid android:color="#66333333"/>
+    
+    <!-- 保持不变的白色高光描边 -->
+    <stroke android:width="0.5dp" android:color="#88FFFFFF"/>
+    
+    <corners android:radius="4dp"/>
+</shape>

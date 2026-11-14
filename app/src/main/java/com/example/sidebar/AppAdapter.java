@@ -1,0 +1,80 @@
+package com.example.sidebar;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+import java.util.ArrayList;
+import java.util.List;
+
+public class AppAdapter extends RecyclerView.Adapter<AppAdapter.VH> {
+    private List<AppInfo> items = new ArrayList<>();
+    private final OnAppClickListener onLaunch;
+    private final OnAppClickListener onToggleFavorite;
+
+    public interface OnAppClickListener {
+        void onClick(AppInfo app);
+    }
+
+    public AppAdapter(List<AppInfo> initial, OnAppClickListener onLaunch, OnAppClickListener onToggleFavorite) {
+        this.items = new ArrayList<>(initial);
+        this.onLaunch = onLaunch;
+        this.onToggleFavorite = onToggleFavorite;
+    }
+
+    public List<AppInfo> getItems() {
+        return items;
+    }
+
+    public void submit(List<AppInfo> list) {
+        items.clear();
+        items.addAll(list);
+        notifyDataSetChanged();
+    }
+
+    public void moveItem(int from, int to) {
+        AppInfo item = items.remove(from);
+        items.add(to, item);
+        notifyItemMoved(from, to);
+    }
+
+    @NonNull
+    @Override
+    public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_app, parent, false);
+        return new VH(view);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull VH holder, int position) {
+        AppInfo app = items.get(position);
+        holder.icon.setImageDrawable(app.icon);
+        holder.label.setText(app.label);
+        holder.itemView.setOnClickListener(v -> {
+            if (onLaunch != null) onLaunch.onClick(app);
+        });
+        holder.itemView.setOnLongClickListener(v -> {
+            if (onToggleFavorite != null) onToggleFavorite.onClick(app);
+            return true;
+        });
+    }
+
+    @Override
+    public int getItemCount() {
+        return items.size();
+    }
+
+    static class VH extends RecyclerView.ViewHolder {
+        ImageView icon;
+        TextView label;
+
+        public VH(@NonNull View itemView) {
+            super(itemView);
+            icon = itemView.findViewById(R.id.ivIcon);
+            label = itemView.findViewById(R.id.tvLabel);
+        }
+    }
+}

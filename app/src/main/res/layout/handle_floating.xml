@@ -1,0 +1,11 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- 真实的视觉胶囊 (宽度在代码中动态设置) -->
+    <View
+        android:id="@+id/handle_bar"
+        android:layout_width="8dp"
+        android:layout_height="match_parent"
+        android:background="@drawable/handle_bg" />
+</FrameLayout>
