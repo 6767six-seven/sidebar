@@ -1,22 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:gravity="center"
-    android:padding="6dp"
-    android:background="?android:attr/selectableItemBackground">
+    android:padding="8dp"
+    android:background="?android:attr/selectableItemBackgroundBorderless">
 
     <ImageView
         android:id="@+id/ivIcon"
-        android:layout_width="36dp"
-        android:layout_height="36dp" />
+        android:layout_width="44dp"
+        android:layout_height="44dp" />
 
     <TextView
         android:id="@+id/tvLabel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:textColor="#EEEEEE"
+        android:textColor="#DDDDDD"
         android:textSize="11sp"
         android:gravity="center"
         android:maxLines="1"

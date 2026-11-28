@@ -5,12 +5,26 @@
     <string name="sidebar_settings">侧边栏设置</string>
     <string name="save">保存</string>
     <string name="cancel">取消</string>
-    <string name="select_language">选择语言 / Select Language</string>
+    <string name="select_language">选择语言</string>
     <string name="chinese">中文</string>
     <string name="english">English</string>
-    <string name="language_setting">切换语言 / Language</string>
-    <string name="loading">正在加载应用列表...</string>
+    <string name="language_setting">切换语言</string>
+    <string name="loading">正在加载...</string>
     
+    <!-- 补充缺失的界面风格选项 -->
+    <string name="setting_ui_style">主界面界面风格</string>
+    <string name="setting_sidebar_ui_style">侧边栏界面风格</string>
+    <string name="style_old">极客暗黑 (强制深色)</string>
+    <string name="style_m3">Material 3 (强制浅色)</string>
+    <string name="style_auto">同步系统 (跟随深浅色)</string>
+    
+    <string name="style_sidebar_old">极客暗黑 (透明深色)</string>
+    <string name="style_sidebar_m3">Material 3 (纯白亮色)</string>
+    <string name="style_sidebar_auto">同步系统 (跟随深浅色)</string>
+    
+    <string name="style_changed_tip">风格已切换</string>
+
+    <!-- 设置页面的文字 -->
     <string name="setting_handle_width">胶囊宽度 (dp)</string>
     <string name="setting_handle_height">胶囊高度 (dp)</string>
     <string name="setting_touch_width">点击触发区域宽度 (dp)</string>
@@ -21,7 +35,7 @@
     <string name="setting_all_height">所有应用卡片高度 (dp)</string>
     <string name="setting_all_columns">所有应用列数 (如 2, 3, 4)</string>
     <string name="setting_card_spacing">卡片间距 (dp)</string>
-    <string name="setting_bg_color">侧边栏背景色 (如 #E6222222)</string>
+    <string name="setting_bg_color">侧边栏背景色 (极客风下生效)</string>
     <string name="setting_launch_mode">默认启动方式</string>
     <string name="setting_mode_full">全屏启动</string>
     <string name="setting_mode_default_window">默认小窗启动</string>
@@ -36,13 +50,15 @@
     <string name="setting_card_display">卡片显示设置</string>
     <string name="setting_hide_fav">隐藏常用应用卡片</string>
     <string name="setting_hide_all">隐藏所有应用卡片</string>
-    <string name="setting_manage_fav">管理常用应用 (从所有应用中添加)</string>
+    <string name="setting_manage_fav">管理常用应用</string>
     <string name="setting_keep_alive">应用保活设置</string>
     <string name="setting_disable_notification">前往系统设置关闭常驻通知</string>
-    <string name="setting_hide_recent_task">彻底从最近任务移除卡片 (需 Shizuku 授权)</string>
-    <string name="setting_system_settings">前往系统设置（设置省电无限制/锁定应用）</string>
+    <string name="setting_hide_recent_task">彻底从最近任务移除卡片</string>
+    <string name="setting_system_settings">前往系统设置</string>
     <string name="setting_saved">设置已保存</string>
     <string name="setting_save_failed">保存失败，请检查格式</string>
+    
+    <!-- 侧边栏内部文字 -->
     <string name="sidebar_favorite">常用</string>
     <string name="sidebar_search_hint">🔍 搜索...</string>
     <string name="sidebar_running">侧边栏运行中</string>

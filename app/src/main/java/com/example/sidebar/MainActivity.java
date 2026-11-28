@@ -32,6 +32,12 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         SharedPreferences sp = getSharedPreferences("sidebar_settings", MODE_PRIVATE);
+        
+        // 自动应用主题
+        String style = sp.getString("ui_style", "auto");
+        if (style.equals("m3")) setTheme(R.style.Theme_Sidebar_M3);
+        else if (style.equals("old")) setTheme(R.style.Theme_Sidebar_Old);
+        else setTheme(R.style.Theme_Sidebar_Auto);
 
         if (sp.getBoolean("is_first_launch", true)) {
             startActivity(new Intent(this, LanguageActivity.class));
@@ -98,13 +104,9 @@ public class MainActivity extends Activity {
     protected void onStop() {
         super.onStop();
         SharedPreferences sp = getSharedPreferences("sidebar_settings", MODE_PRIVATE);
-        
-        // 如果开启了隐藏，且不是去设置页，且不是正常退出
         if (sp.getBoolean("hide_recent_task", false) && !isGoingToSettings) {
             int taskId = getTaskId();
-            // 1. 通过 Shizuku 强制击杀任务栈
             ShizukuShellHelper.hideRecentTask(taskId);
-            // 2. 系统级彻底移除并关闭 Activity
             finishAndRemoveTask();
         }
     }
@@ -116,6 +118,5 @@ public class MainActivity extends Activity {
         } else {
             startService(intent);
         }
-        // 不调用退后台，保留原样
     }
 }

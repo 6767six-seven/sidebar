@@ -1,5 +1,8 @@
 package com.example.sidebar;
 
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -53,12 +56,25 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.VH> {
         AppInfo app = items.get(position);
         holder.icon.setImageDrawable(app.icon);
         holder.label.setText(app.label);
+        
+        SharedPreferences sp = holder.itemView.getContext().getSharedPreferences("sidebar_settings", Context.MODE_PRIVATE);
+        String style = sp.getString("sidebar_ui_style", "old");
+        if (style.equals("m3")) {
+            holder.label.setTextColor(Color.parseColor("#1D1B20"));
+        } else {
+            holder.label.setTextColor(Color.parseColor("#EEEEEE"));
+        }
+        
         holder.itemView.setOnClickListener(v -> {
             if (onLaunch != null) onLaunch.onClick(app);
         });
+        
         holder.itemView.setOnLongClickListener(v -> {
-            if (onToggleFavorite != null) onToggleFavorite.onClick(app);
-            return true;
+            if (onToggleFavorite != null) {
+                onToggleFavorite.onClick(app);
+                return true;
+            }
+            return false;
         });
     }
 

@@ -6,6 +6,7 @@ import android.app.AlertDialog;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
@@ -31,6 +32,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -67,6 +69,10 @@ public class SidebarService extends Service {
     private ImageView btnCloseFav, btnCloseAll;
     private LinearLayout panelRoot, layoutFav, layoutAll;
     private View cardSpacingView;
+    private TextView tvFavTitle;
+
+    private boolean isAppsLoaded = false;
+    private Handler mainHandler = new Handler(Looper.getMainLooper());
 
     private List<AppInfo> allAppsList = new ArrayList<>();
     private List<String> allFavPkgs = new ArrayList<>();
@@ -96,10 +102,20 @@ public class SidebarService extends Service {
         createHandle();
         createPanel();
 
+        new Thread(() -> {
+            allAppsList = loadLaunchableApps();
+            mainHandler.post(() -> {
+                isAppsLoaded = true;
+                if (rvAllApps != null && allAdapter != null) {
+                    refreshLists();
+                }
+            });
+        }).start();
+
         prefListener = (sharedPreferences, key) -> {
             loadSettings();
             applySettingsToViews();
-            if ("hidden_apps".equals(key)) {
+            if ("hidden_apps".equals(key) || "sidebar_ui_style".equals(key)) {
                 refreshLists();
             }
             if ("app_language".equals(key)) {
@@ -115,6 +131,13 @@ public class SidebarService extends Service {
             }
         };
         sp.registerOnSharedPreferenceChangeListener(prefListener);
+    }
+
+    // 系统深浅色切换监听
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        applySettingsToViews();
     }
 
     private void loadSettings() {
@@ -156,6 +179,29 @@ public class SidebarService extends Service {
         if (panelView != null) {
             boolean hideFav = sp.getBoolean("hide_fav_card", false);
             boolean hideAll = sp.getBoolean("hide_all_card", false);
+            String sidebarStyle = sp.getString("sidebar_ui_style", "auto");
+
+            // 判断是否需要深色外观
+            boolean isDarkMode;
+            if (sidebarStyle.equals("m3")) {
+                isDarkMode = false;
+            } else if (sidebarStyle.equals("old")) {
+                isDarkMode = true;
+            } else {
+                int nightModeFlags = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+                isDarkMode = nightModeFlags == Configuration.UI_MODE_NIGHT_YES;
+            }
+
+            int cardBgColor;
+            int textColor;
+            if (isDarkMode) {
+                cardBgColor = Color.parseColor(bgColorStr);
+                textColor = Color.WHITE;
+            } else {
+                // 浅色模式：半透明磨砂白玻璃质感 (#CC 代表 80% 不透明度)
+                cardBgColor = Color.parseColor("#CCFFFFFF"); 
+                textColor = Color.parseColor("#1D1B20");
+            }
 
             if (hideFav) {
                 layoutFav.setVisibility(View.GONE);
@@ -209,13 +255,33 @@ public class SidebarService extends Service {
 
             try {
                 GradientDrawable bgDrawable = new GradientDrawable();
-                bgDrawable.setColor(Color.parseColor(bgColorStr));
+                bgDrawable.setColor(cardBgColor);
                 bgDrawable.setCornerRadius(16 * dp);
-                bgDrawable.setStroke((int)(0.5f * dp), Color.parseColor("#44FFFFFF"));
+                // 浅色模式用白色高光描边，深色模式用灰色描边
+                int strokeColor = isDarkMode ? Color.parseColor("#22888888") : Color.parseColor("#88FFFFFF");
+                bgDrawable.setStroke((int)(0.5f * dp), strokeColor);
                 layoutFav.setBackground(bgDrawable);
                 layoutAll.setBackground(bgDrawable);
                 layoutFav.setClipToOutline(true);
                 layoutAll.setClipToOutline(true);
+
+                tvFavTitle.setTextColor(textColor);
+                etSearch.setTextColor(textColor);
+                
+                if (isDarkMode) {
+                    etSearch.setBackgroundResource(R.drawable.search_bg_dark);
+                    etSearch.setHintTextColor(Color.parseColor("#99FFFFFF"));
+                } else {
+                    etSearch.setBackgroundResource(R.drawable.search_bg);
+                    etSearch.setHintTextColor(Color.parseColor("#79747E"));
+                }
+
+                btnCloseFav.setImageTintList(android.content.res.ColorStateList.valueOf(textColor));
+                btnCloseAll.setImageTintList(android.content.res.ColorStateList.valueOf(textColor));
+                
+                if (favAdapter != null) favAdapter.notifyDataSetChanged();
+                if (allAdapter != null) allAdapter.notifyDataSetChanged();
+
             } catch (Exception ignored) {}
 
             if (!isPanelOpen) {
@@ -242,10 +308,14 @@ public class SidebarService extends Service {
             builder = new Notification.Builder(this);
         }
 
-        // 关键：去掉了 PendingIntent，不要关联 Activity 任务栈，否则系统会强行把卡片留着
+        Intent intent = new Intent(this, MainActivity.class);
+        int flags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0;
+        PendingIntent pendingIntent = PendingIntent.getActivity(this, 0, intent, flags);
+
         builder.setSmallIcon(R.drawable.ic_sidebar_app)
                .setContentTitle(getString(R.string.sidebar_running))
                .setContentText(getString(R.string.sidebar_running_desc))
+               .setContentIntent(pendingIntent)
                .setPriority(Notification.PRIORITY_LOW);
 
         startForeground(1, builder.build());
@@ -470,6 +540,7 @@ public class SidebarService extends Service {
         panelRoot = panelView.findViewById(R.id.panelRoot);
         layoutFav = panelView.findViewById(R.id.layoutFav);
         layoutAll = panelView.findViewById(R.id.layoutAll);
+        tvFavTitle = panelView.findViewById(R.id.tvFavTitle);
         rvFavorites = panelView.findViewById(R.id.rvFavorites);
         rvAllApps = panelView.findViewById(R.id.rvAllApps);
         etSearch = panelView.findViewById(R.id.etSearch);
@@ -501,10 +572,19 @@ public class SidebarService extends Service {
         };
         new ItemTouchHelper(touchCallback).attachToRecyclerView(rvFavorites);
 
-        favAdapter = new AppAdapter(new ArrayList<>(), this::launchApp, app -> { FavoriteStore.toggle(this, app.packageName); refreshLists(); });
-        allAdapter = new AppAdapter(new ArrayList<>(), this::launchApp, app -> { FavoriteStore.toggle(this, app.packageName); refreshLists(); });
-        
+        favAdapter = new AppAdapter(new ArrayList<>(), this::launchApp, null);
         rvFavorites.setAdapter(favAdapter);
+
+        allAdapter = new AppAdapter(new ArrayList<>(), this::launchApp, app -> {
+            boolean isFav = FavoriteStore.load(this).contains(app.packageName);
+            FavoriteStore.toggle(this, app.packageName);
+            refreshLists();
+            if (isFav) {
+                showToast("已从常用移除：" + app.label);
+            } else {
+                showToast("已添加至常用：" + app.label);
+            }
+        });
         rvAllApps.setAdapter(allAdapter);
 
         etSearch.addTextChangedListener(new TextWatcher() {
@@ -513,12 +593,15 @@ public class SidebarService extends Service {
             @Override public void afterTextChanged(Editable s) { filterAllApps(s.toString()); }
         });
 
-        allAppsList = loadLaunchableApps();
-        refreshLists();
+        if (isAppsLoaded) {
+            refreshLists();
+        }
         applySettingsToViews();
     }
 
     private void refreshLists() {
+        if (!isAppsLoaded) return;
+        
         String hiddenStr = sp.getString("hidden_apps", "");
         HashSet<String> hiddenPkgs = new HashSet<>();
         if (!hiddenStr.isEmpty()) {
@@ -540,6 +623,8 @@ public class SidebarService extends Service {
     }
 
     private void filterAllApps(String query) {
+        if (!isAppsLoaded) return;
+        
         String hiddenStr = sp.getString("hidden_apps", "");
         HashSet<String> hiddenPkgs = new HashSet<>();
         if (!hiddenStr.isEmpty()) {

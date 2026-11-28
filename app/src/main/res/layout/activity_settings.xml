@@ -1,199 +1,203 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#121212"
-    android:padding="16dp">
+    android:background="?android:attr/colorBackground"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingBottom="40dp">
+        android:padding="16dp">
 
-        <Button
-            android:id="@+id/btnChangeLanguage"
-            android:layout_width="match_parent"
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:textAllCaps="false"
-            android:text="@string/language_setting"
-            android:layout_marginBottom="20dp"/>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_handle_width" android:textColor="#FFF" />
-        <EditText android:id="@+id/etHandleWidth" android:layout_width="match_parent" android:layout_height="40dp" android:inputType="number" android:textColor="#FFF" android:background="#33FFFFFF" android:padding="8dp" android:layout_marginBottom="10dp"/>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_handle_height" android:textColor="#FFF"/>
-        <EditText android:id="@+id/etHandleHeight" android:layout_width="match_parent" android:layout_height="40dp" android:inputType="number" android:textColor="#FFF" android:background="#33FFFFFF" android:padding="8dp" android:layout_marginBottom="20dp"/>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_touch_width" android:textColor="#FFF" />
-        <SeekBar android:id="@+id/seekTouchWidth" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="60" android:progress="20" android:layout_marginBottom="10dp"/>
-        
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_touch_preview" android:textColor="#999" android:textSize="12sp" android:layout_marginBottom="8dp"/>
-        
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="120dp"
-            android:background="#222"
-            android:layout_marginBottom="20dp">
-            <View android:id="@+id/previewTouch" android:layout_width="40dp" android:layout_height="80dp" android:layout_gravity="center_vertical|start" android:background="#44FFFFFF"/>
-            <View android:id="@+id/previewHandle" android:layout_width="8dp" android:layout_height="80dp" android:layout_gravity="center_vertical|start" android:background="@drawable/handle_bg"/>
-        </FrameLayout>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_fav_width" android:textColor="#FFF"/>
-        <EditText android:id="@+id/etFavCardWidth" android:layout_width="match_parent" android:layout_height="40dp" android:inputType="number" android:textColor="#FFF" android:background="#33FFFFFF" android:padding="8dp" android:layout_marginBottom="10dp"/>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_fav_height" android:textColor="#FFF"/>
-        <EditText android:id="@+id/etFavCardHeight" android:layout_width="match_parent" android:layout_height="40dp" android:inputType="number" android:textColor="#FFF" android:background="#33FFFFFF" android:padding="8dp" android:layout_marginBottom="10dp"/>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_all_width" android:textColor="#FFF"/>
-        <EditText android:id="@+id/etAllCardWidth" android:layout_width="match_parent" android:layout_height="40dp" android:inputType="number" android:textColor="#FFF" android:background="#33FFFFFF" android:padding="8dp" android:layout_marginBottom="10dp"/>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_all_height" android:textColor="#FFF"/>
-        <EditText android:id="@+id/etAllCardHeight" android:layout_width="match_parent" android:layout_height="40dp" android:inputType="number" android:textColor="#FFF" android:background="#33FFFFFF" android:padding="8dp" android:layout_marginBottom="10dp"/>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_all_columns" android:textColor="#FFF"/>
-        <EditText android:id="@+id/etAllCardColumns" android:layout_width="match_parent" android:layout_height="40dp" android:inputType="number" android:textColor="#FFF" android:background="#33FFFFFF" android:padding="8dp" android:layout_marginBottom="10dp"/>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_card_spacing" android:textColor="#FFF"/>
-        <EditText android:id="@+id/etCardSpacing" android:layout_width="match_parent" android:layout_height="40dp" android:inputType="number" android:textColor="#FFF" android:background="#33FFFFFF" android:padding="8dp" android:layout_marginBottom="10dp"/>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_bg_color" android:textColor="#FFF"/>
-        <EditText android:id="@+id/etBgColor" android:layout_width="match_parent" android:layout_height="40dp" android:inputType="text" android:textColor="#FFF" android:background="#33FFFFFF" android:padding="8dp" android:layout_marginBottom="20dp"/>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_launch_mode" android:textColor="#FFF" android:textSize="14sp" android:layout_marginTop="16dp"/>
-        
-        <RadioGroup
-            android:id="@+id/rgLaunchMode"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginBottom="16dp">
-            <RadioButton android:id="@+id/rbFullscreen" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_mode_full" android:textColor="#FFF"/>
-            <RadioButton android:id="@+id/rbDefaultWindow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_mode_default_window" android:textColor="#FFF"/>
-            <RadioButton android:id="@+id/rbCustomWindow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_mode_custom_window" android:textColor="#FFF"/>
-        </RadioGroup>
-
-        <LinearLayout
-            android:id="@+id/layoutCustomWindow"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="#11FFFFFF"
-            android:padding="12dp"
-            android:layout_marginBottom="20dp">
-            
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/setting_compat_warning" android:textColor="#FF9800" android:textSize="12sp" android:lineSpacingExtra="2dp" android:layout_marginBottom="12dp" />
-
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_window_width" android:textColor="#FFF"/>
-            <EditText android:id="@+id/etWindowWidth" android:layout_width="match_parent" android:layout_height="40dp" android:inputType="number" android:textColor="#FFF" android:background="#33FFFFFF" android:padding="8dp" android:layout_marginBottom="10dp"/>
-
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_window_height" android:textColor="#FFF"/>
-            <EditText android:id="@+id/etWindowHeight" android:layout_width="match_parent" android:layout_height="40dp" android:inputType="number" android:textColor="#FFF" android:background="#33FFFFFF" android:padding="8dp" android:layout_marginBottom="10dp"/>
-
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_window_preview" android:textColor="#999" android:textSize="12sp" android:layout_marginBottom="8dp"/>
-            
-            <FrameLayout android:layout_width="match_parent" android:layout_height="200dp" android:background="#222">
-                <View android:id="@+id/previewWindow" android:layout_width="100dp" android:layout_height="150dp" android:layout_gravity="center" android:background="#88FFFFFF"/>
-            </FrameLayout>
-        </LinearLayout>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_card_display" android:textColor="#FFF" android:textSize="14sp" android:layout_marginTop="16dp"/>
-        
-        <CheckBox
-            android:id="@+id/cbHideFav"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/setting_hide_fav"
-            android:textColor="#FFF"
-            android:lineSpacingExtra="2dp"
-            android:layout_marginBottom="10dp"/>
-
-        <CheckBox
-            android:id="@+id/cbHideAll"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/setting_hide_all"
-            android:textColor="#FFF"
-            android:lineSpacingExtra="2dp"
-            android:layout_marginBottom="10dp"/>
-
-        <Button
-            android:id="@+id/btnManageFav"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:textAllCaps="false"
-            android:text="@string/setting_manage_fav"
+            android:layout_marginTop="8dp"
             android:layout_marginBottom="20dp"
-            android:visibility="gone"/>
+            android:text="@string/sidebar_settings"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="32sp"
+            android:textStyle="bold" />
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_app_filter" android:textColor="#FFF" android:textSize="14sp" android:layout_marginTop="16dp"/>
-        
-        <Button 
-            android:id="@+id/btnSelectHiddenApps" 
-            android:layout_width="match_parent" 
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:textAllCaps="false"
-            android:text="@string/setting_select_hidden" 
-            android:layout_marginBottom="20dp"/>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_keep_alive" android:textColor="#FFF" android:textSize="14sp" android:layout_marginTop="16dp"/>
-        
-        <Button
-            android:id="@+id/btnOpenNotificationSettings"
+        <!-- 语言切换 -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnChangeLanguage"
+            style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:textAllCaps="false"
-            android:text="@string/setting_disable_notification"
-            android:layout_marginBottom="10dp"/>
+            android:layout_marginBottom="8dp"
+            android:text="@string/language_setting" />
 
-        <CheckBox 
-            android:id="@+id/cbHideRecentTask" 
-            android:layout_width="match_parent" 
-            android:layout_height="wrap_content" 
-            android:text="@string/setting_hide_recent_task" 
-            android:textColor="#FFF" 
-            android:lineSpacingExtra="2dp"
-            android:layout_marginBottom="10dp"/>
-
-        <Button 
-            android:id="@+id/btnSystemSettings" 
-            android:layout_width="match_parent" 
+        <!-- 主界面风格切换 -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnChangeUIStyle"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:textAllCaps="false"
-            android:text="@string/setting_system_settings" 
-            android:layout_marginBottom="30dp"/>
+            android:layout_marginBottom="8dp"
+            android:text="@string/setting_ui_style" />
 
+        <!-- 侧边栏界面风格切换 -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnChangeSidebarStyle"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:text="@string/setting_sidebar_ui_style" />
+
+        <!-- 卡片 1：外观与交互 -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/setting_handle_width" android:layout_marginBottom="8dp">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/etHandleWidth" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number"/>
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/setting_handle_height" android:layout_marginBottom="8dp">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/etHandleHeight" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number"/>
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_touch_width" android:textColor="?android:attr/textColorPrimary" android:layout_marginTop="8dp"/>
+                <SeekBar android:id="@+id/seekTouchWidth" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="60" android:progress="20" android:layout_marginBottom="8dp"/>
+
+                <FrameLayout android:layout_width="match_parent" android:layout_height="120dp" android:background="#33888888" android:layout_marginBottom="8dp">
+                    <View android:id="@+id/previewTouch" android:layout_width="40dp" android:layout_height="80dp" android:layout_gravity="center_vertical|start" android:background="#44FFFFFF"/>
+                    <View android:id="@+id/previewHandle" android:layout_width="8dp" android:layout_height="80dp" android:layout_gravity="center_vertical|start" android:background="@drawable/handle_bg"/>
+                </FrameLayout>
+
+                <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/setting_fav_width" android:layout_marginBottom="8dp">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/etFavCardWidth" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number"/>
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/setting_fav_height" android:layout_marginBottom="8dp">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/etFavCardHeight" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number"/>
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/setting_all_width" android:layout_marginBottom="8dp">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/etAllCardWidth" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number"/>
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/setting_all_height" android:layout_marginBottom="8dp">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/etAllCardHeight" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number"/>
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/setting_all_columns" android:layout_marginBottom="8dp">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/etAllCardColumns" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number"/>
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/setting_card_spacing" android:layout_marginBottom="8dp">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/etCardSpacing" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number"/>
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/setting_bg_color">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/etBgColor" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="text"/>
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- 卡片 2：启动方式 -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_launch_mode" android:textColor="?android:attr/colorPrimary" android:textStyle="bold" android:textSize="16sp" android:layout_marginBottom="16dp"/>
+
+                <RadioGroup android:id="@+id/rgLaunchMode" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginBottom="8dp">
+                    <RadioButton android:id="@+id/rbFullscreen" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_mode_full" android:textColor="?android:attr/textColorPrimary"/>
+                    <RadioButton android:id="@+id/rbDefaultWindow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_mode_default_window" android:textColor="?android:attr/textColorPrimary"/>
+                    <RadioButton android:id="@+id/rbCustomWindow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_mode_custom_window" android:textColor="?android:attr/textColorPrimary"/>
+                </RadioGroup>
+
+                <LinearLayout android:id="@+id/layoutCustomWindow" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="8dp">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/setting_compat_warning" android:textColor="#FF9800" android:textSize="12sp" android:lineSpacingExtra="2dp" android:layout_marginBottom="12dp" />
+                    <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/setting_window_width" android:layout_marginBottom="8dp">
+                        <com.google.android.material.textfield.TextInputEditText android:id="@+id/etWindowWidth" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number"/>
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/setting_window_height" android:layout_marginBottom="8dp">
+                        <com.google.android.material.textfield.TextInputEditText android:id="@+id/etWindowHeight" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number"/>
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <FrameLayout android:layout_width="match_parent" android:layout_height="200dp" android:background="#33888888">
+                        <View android:id="@+id/previewWindow" android:layout_width="100dp" android:layout_height="150dp" android:layout_gravity="center" android:background="#88FFFFFF"/>
+                    </FrameLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- 卡片 3：显示与保活 -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_card_display" android:textColor="?android:attr/colorPrimary" android:textStyle="bold" android:textSize="16sp" android:layout_marginBottom="16dp"/>
+
+                <com.google.android.material.checkbox.MaterialCheckBox android:id="@+id/cbHideFav" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/setting_hide_fav" android:textColor="?android:attr/textColorPrimary" android:layout_marginBottom="8dp"/>
+                <com.google.android.material.checkbox.MaterialCheckBox android:id="@+id/cbHideAll" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/setting_hide_all" android:textColor="?android:attr/textColorPrimary" android:layout_marginBottom="8dp"/>
+
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnManageFav" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/setting_manage_fav" android:layout_marginBottom="16dp" android:visibility="gone"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnSelectHiddenApps" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/setting_select_hidden" android:layout_marginBottom="8dp"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- 卡片 4：应用保活 -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_keep_alive" android:textColor="?android:attr/colorPrimary" android:textStyle="bold" android:textSize="16sp" android:layout_marginBottom="16dp"/>
+
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnOpenNotificationSettings" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/setting_disable_notification" android:layout_marginBottom="8dp"/>
+                <com.google.android.material.checkbox.MaterialCheckBox android:id="@+id/cbHideRecentTask" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/setting_hide_recent_task" android:textColor="?android:attr/textColorPrimary" android:layout_marginBottom="16dp"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnSystemSettings" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/setting_system_settings"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- 底部按钮 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginTop="20dp">
-            
-            <Button 
-                android:id="@+id/btnCancel" 
-                android:layout_width="0dp" 
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:textAllCaps="false"
-                android:layout_weight="1" 
-                android:text="@string/cancel" 
-                android:textSize="16sp" 
-                android:layout_marginEnd="10dp"/>
-                
-            <Button 
-                android:id="@+id/btnSave" 
-                android:layout_width="0dp" 
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:textAllCaps="false"
-                android:layout_weight="1" 
-                android:text="@string/save" 
-                android:textSize="16sp" />
+            android:layout_marginBottom="32dp">
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnCancel" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="8dp" android:text="@string/cancel" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnSave" style="@style/Widget.Material3.Button" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/save" />
         </LinearLayout>
     </LinearLayout>
-</ScrollView>
+</androidx.core.widget.NestedScrollView>

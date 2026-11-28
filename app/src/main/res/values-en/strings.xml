@@ -2,15 +2,29 @@
     <string name="app_name">Sidebar</string>
     <string name="start_sidebar">Start Sidebar</string>
     <string name="stop_sidebar">Stop Sidebar</string>
-    <string name="sidebar_settings">Settings</string>
+    <string name="sidebar_settings">Sidebar Settings</string>
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
     <string name="select_language">Select Language</string>
     <string name="chinese">中文</string>
     <string name="english">English</string>
     <string name="language_setting">Language</string>
-    <string name="loading">Loading apps...</string>
+    <string name="loading">Loading...</string>
     
+    <!-- 新增的界面风格选项 -->
+    <string name="setting_ui_style">UI Style</string>
+    <string name="setting_sidebar_ui_style">Sidebar UI Style</string>
+    <string name="style_old">Geek Dark (Forced Dark)</string>
+    <string name="style_m3">Material 3 (Forced Light)</string>
+    <string name="style_auto">Follow System (Auto)</string>
+    
+    <string name="style_sidebar_old">Geek Dark (Translucent)</string>
+    <string name="style_sidebar_m3">Material 3 (Light)</string>
+    <string name="style_sidebar_auto">Follow System (Auto)</string>
+    
+    <string name="style_changed_tip">Style changed</string>
+
+    <!-- 设置页面的文字 -->
     <string name="setting_handle_width">Handle Width (dp)</string>
     <string name="setting_handle_height">Handle Height (dp)</string>
     <string name="setting_touch_width">Touch Area Width (dp)</string>
@@ -21,7 +35,7 @@
     <string name="setting_all_height">All Apps Card Height (dp)</string>
     <string name="setting_all_columns">Columns (e.g. 2, 3, 4)</string>
     <string name="setting_card_spacing">Card Spacing (dp)</string>
-    <string name="setting_bg_color">Background Color (e.g. #E6222222)</string>
+    <string name="setting_bg_color">Sidebar Background Color (For Geek Dark)</string>
     <string name="setting_launch_mode">Default Launch Mode</string>
     <string name="setting_mode_full">Fullscreen</string>
     <string name="setting_mode_default_window">Default Floating Window</string>
@@ -40,9 +54,11 @@
     <string name="setting_keep_alive">Keep Alive Settings</string>
     <string name="setting_disable_notification">Go to settings to disable notification</string>
     <string name="setting_hide_recent_task">Remove card from Recents (Requires Shizuku)</string>
-    <string name="setting_system_settings">Go to System Settings (Battery settings/Lock App)</string>
+    <string name="setting_system_settings">Go to System Settings (Battery/Lock App)</string>
     <string name="setting_saved">Settings Saved</string>
     <string name="setting_save_failed">Save failed, please check inputs</string>
+
+    <!-- 侧边栏内部文字 -->
     <string name="sidebar_favorite">Fav</string>
     <string name="sidebar_search_hint">🔍 Search...</string>
     <string name="sidebar_running">Sidebar Running</string>
