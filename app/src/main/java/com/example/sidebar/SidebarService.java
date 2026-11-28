@@ -133,7 +133,6 @@ public class SidebarService extends Service {
         sp.registerOnSharedPreferenceChangeListener(prefListener);
     }
 
-    // 系统深浅色切换监听
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
@@ -181,7 +180,6 @@ public class SidebarService extends Service {
             boolean hideAll = sp.getBoolean("hide_all_card", false);
             String sidebarStyle = sp.getString("sidebar_ui_style", "auto");
 
-            // 判断是否需要深色外观
             boolean isDarkMode;
             if (sidebarStyle.equals("m3")) {
                 isDarkMode = false;
@@ -198,8 +196,7 @@ public class SidebarService extends Service {
                 cardBgColor = Color.parseColor(bgColorStr);
                 textColor = Color.WHITE;
             } else {
-                // 浅色模式：半透明磨砂白玻璃质感 (#CC 代表 80% 不透明度)
-                cardBgColor = Color.parseColor("#CCFFFFFF"); 
+                cardBgColor = Color.parseColor("#CCFFFFFF");
                 textColor = Color.parseColor("#1D1B20");
             }
 
@@ -257,7 +254,6 @@ public class SidebarService extends Service {
                 GradientDrawable bgDrawable = new GradientDrawable();
                 bgDrawable.setColor(cardBgColor);
                 bgDrawable.setCornerRadius(16 * dp);
-                // 浅色模式用白色高光描边，深色模式用灰色描边
                 int strokeColor = isDarkMode ? Color.parseColor("#22888888") : Color.parseColor("#88FFFFFF");
                 bgDrawable.setStroke((int)(0.5f * dp), strokeColor);
                 layoutFav.setBackground(bgDrawable);
@@ -710,7 +706,19 @@ public class SidebarService extends Service {
     }
     
     private void showFallbackDialog(AppInfo app, String errorMsg) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
+        String style = sp.getString("sidebar_ui_style", "auto");
+        boolean isDarkMode;
+        if (style.equals("m3")) isDarkMode = false;
+        else if (style.equals("old")) isDarkMode = true;
+        else {
+            int nightModeFlags = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+            isDarkMode = nightModeFlags == Configuration.UI_MODE_NIGHT_YES;
+        }
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, isDarkMode ? 
+                android.R.style.Theme_DeviceDefault_Dialog_Alert : 
+                android.R.style.Theme_DeviceDefault_Light_Dialog_Alert);
+        
         builder.setTitle("小窗启动失败");
         builder.setMessage("当前应用不支持自定义大小的小窗。\n错误信息：" + errorMsg);
         
@@ -731,9 +739,33 @@ public class SidebarService extends Service {
         builder.setNegativeButton("取消", (dialog, which) -> dialog.dismiss());
 
         AlertDialog dialog = builder.create();
+        
         if (dialog.getWindow() != null) {
             dialog.getWindow().setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);
+            
+            GradientDrawable bgDrawable = new GradientDrawable();
+            // 强制使用浅色 M3 底色 #FEF7FF，或者深色模式的 #333333
+            bgDrawable.setColor(isDarkMode ? Color.parseColor("#333333") : Color.parseColor("#FEF7FF"));
+            bgDrawable.setCornerRadius(16 * dp);
+            bgDrawable.setStroke((int) (1 * dp), Color.parseColor(isDarkMode ? "#555555" : "#CAC4D0"));
+            dialog.getWindow().setBackgroundDrawable(bgDrawable);
+            
+            dialog.setOnShowListener(d -> {
+                int titleId = getResources().getIdentifier("alertTitle", "id", "android");
+                if (titleId > 0) {
+                    TextView titleView = dialog.findViewById(titleId);
+                    if (titleView != null) titleView.setTextColor(isDarkMode ? Color.WHITE : Color.BLACK);
+                }
+                int textId = android.R.id.message;
+                TextView textView = dialog.findViewById(textId);
+                if (textView != null) textView.setTextColor(isDarkMode ? Color.LTGRAY : Color.DKGRAY);
+                
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(isDarkMode ? Color.parseColor("#81C784") : Color.parseColor("#4CAF50"));
+                dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setTextColor(isDarkMode ? Color.parseColor("#81C784") : Color.parseColor("#4CAF50"));
+                dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(isDarkMode ? Color.parseColor("#81C784") : Color.parseColor("#4CAF50"));
+            });
         }
+        
         dialog.show();
     }
 

@@ -1,6 +1,7 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- 统一的浅色背景，适配深色和 M3 模式 -->
-    <solid android:color="#E6E1E5"/>
+    <!-- 实心的极浅灰色，M3 风格中非常经典的输入框底色 -->
+    <solid android:color="#33F3EDF7"/>
+    <!-- 深一点的边框，让它能清晰地从卡片中脱离出来 -->
     <stroke android:width="1dp" android:color="#CAC4D0"/>
     <corners android:radius="16dp"/>
 </shape>

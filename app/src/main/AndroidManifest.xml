@@ -16,7 +16,7 @@
         android:allowBackup="false"
         android:label="@string/app_name"
         android:icon="@drawable/ic_sidebar_app"
-        android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar"
+        android:theme="@style/Theme.Sidebar.Auto"
         tools:ignore="MissingApplicationIcon">
 
         <!-- 主界面 -->
@@ -29,15 +29,17 @@
             </intent-filter>
         </activity>
 
-        <!-- 设置界面 -->
+        <!-- 设置界面：关键加上 windowSoftInputMode="adjustPan" -->
         <activity
             android:name=".SettingsActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustPan" />
 
         <!-- 首次启动语言选择界面 -->
         <activity
             android:name=".LanguageActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.Sidebar.Language" />
 
         <!-- 后台悬浮窗服务 -->
         <service

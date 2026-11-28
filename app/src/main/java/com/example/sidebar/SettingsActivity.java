@@ -8,6 +8,8 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.Configuration;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -15,12 +17,16 @@ import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.RadioGroup;
 import android.widget.SeekBar;
 import android.widget.Toast;
+
+import com.google.android.material.card.MaterialCardView;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -32,7 +38,7 @@ import java.util.Locale;
 public class SettingsActivity extends Activity {
     private SharedPreferences sp;
     private View previewWindow;
-    private android.widget.EditText etWindowWidth, etWindowHeight;
+    private EditText etWindowWidth, etWindowHeight;
     private RadioGroup rgLaunchMode;
     private LinearLayout layoutCustomWindow;
     private android.widget.CheckBox cbHideRecentTask, cbHideFav, cbHideAll;
@@ -55,25 +61,37 @@ public class SettingsActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         sp = getSharedPreferences("sidebar_settings", MODE_PRIVATE);
+        
+        // 完美解决键盘压缩布局导致的白屏和尖角 Bug
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
 
-        // 应用主题
-        String style = sp.getString("ui_style", "auto");
-        if (style.equals("m3")) setTheme(R.style.Theme_Sidebar_M3);
-        else if (style.equals("old")) setTheme(R.style.Theme_Sidebar_Old);
+        String uiStyle = sp.getString("ui_style", "auto");
+        if (uiStyle.equals("m3")) setTheme(R.style.Theme_Sidebar_M3);
+        else if (uiStyle.equals("old")) setTheme(R.style.Theme_Sidebar_Old);
         else setTheme(R.style.Theme_Sidebar_Auto);
 
         setContentView(R.layout.activity_settings);
 
-        android.widget.EditText etHandleWidth = findViewById(R.id.etHandleWidth);
-        android.widget.EditText etHandleHeight = findViewById(R.id.etHandleHeight);
-        android.widget.EditText etFavCardWidth = findViewById(R.id.etFavCardWidth);
-        android.widget.EditText etFavCardHeight = findViewById(R.id.etFavCardHeight);
-        android.widget.EditText etAllCardWidth = findViewById(R.id.etAllCardWidth);
-        android.widget.EditText etAllCardHeight = findViewById(R.id.etAllCardHeight);
-        android.widget.EditText etAllCardColumns = findViewById(R.id.etAllCardColumns);
-        android.widget.EditText etCardSpacing = findViewById(R.id.etCardSpacing);
-        android.widget.EditText etBgColor = findViewById(R.id.etBgColor);
-        
+        // 判断深浅色并给卡片上色
+        boolean isDark;
+        if (uiStyle.equals("m3")) {
+            isDark = false; 
+        } else if (uiStyle.equals("old")) {
+            isDark = true; 
+        } else {
+            int nightModeFlags = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+            isDark = nightModeFlags == Configuration.UI_MODE_NIGHT_YES;
+        }
+
+        int cardBgColor = isDark ? Color.parseColor("#2B2930") : Color.parseColor("#F3EDF7");
+        int[] cardIds = { R.id.card1, R.id.card2, R.id.card3, R.id.card4 };
+        for (int id : cardIds) {
+            MaterialCardView card = findViewById(id);
+            if (card != null) {
+                card.setCardBackgroundColor(cardBgColor);
+            }
+        }
+
         etWindowWidth = findViewById(R.id.etWindowWidth);
         etWindowHeight = findViewById(R.id.etWindowHeight);
         previewWindow = findViewById(R.id.previewWindow);
@@ -107,89 +125,59 @@ public class SettingsActivity extends Activity {
             });
         }
 
-        // 主界面风格切换（三选一）
+        // 主界面风格切换
         Button btnChangeUIStyle = findViewById(R.id.btnChangeUIStyle);
         if (btnChangeUIStyle != null) {
-            String currentStyle = sp.getString("ui_style", "auto");
-            String currentStyleName;
-            if (currentStyle.equals("m3")) currentStyleName = getString(R.string.style_m3);
-            else if (currentStyle.equals("old")) currentStyleName = getString(R.string.style_old);
-            else currentStyleName = getString(R.string.style_auto);
-            
+            String currentStyleName = uiStyle.equals("m3") ? getString(R.string.style_m3) : uiStyle.equals("old") ? getString(R.string.style_old) : getString(R.string.style_auto);
             btnChangeUIStyle.setText(getString(R.string.setting_ui_style) + " (" + currentStyleName + ")");
-
             btnChangeUIStyle.setOnClickListener(v -> {
-                String[] styles = { 
-                    getString(R.string.style_auto),
-                    getString(R.string.style_old), 
-                    getString(R.string.style_m3) 
-                };
-                int checkedItem = currentStyle.equals("old") ? 1 : currentStyle.equals("m3") ? 2 : 0;
-
+                String[] styles = { getString(R.string.style_auto), getString(R.string.style_old), getString(R.string.style_m3) };
+                int checkedItem = uiStyle.equals("old") ? 1 : uiStyle.equals("m3") ? 2 : 0;
                 new AlertDialog.Builder(this)
                     .setTitle(R.string.setting_ui_style)
                     .setSingleChoiceItems(styles, checkedItem, (dialog, which) -> {
                         String selectedStyle = which == 1 ? "old" : which == 2 ? "m3" : "auto";
-                        if (!selectedStyle.equals(currentStyle)) {
-                            sp.edit().putString("ui_style", selectedStyle).apply();
-                            Toast.makeText(this, R.string.style_changed_tip, Toast.LENGTH_SHORT).show();
-                            dialog.dismiss();
-                            recreate();
-                        } else {
-                            dialog.dismiss();
-                        }
+                        sp.edit().putString("ui_style", selectedStyle).apply();
+                        dialog.dismiss();
+                        recreate();
                     })
                     .setNegativeButton(R.string.cancel, null)
                     .show();
             });
         }
 
-        // 侧边栏风格切换（三选一）
+        // 侧边栏风格切换
         Button btnChangeSidebarStyle = findViewById(R.id.btnChangeSidebarStyle);
         if (btnChangeSidebarStyle != null) {
             String sidebarStyle = sp.getString("sidebar_ui_style", "auto");
-            String currentStyleName;
-            if (sidebarStyle.equals("m3")) currentStyleName = getString(R.string.style_sidebar_m3);
-            else if (sidebarStyle.equals("old")) currentStyleName = getString(R.string.style_sidebar_old);
-            else currentStyleName = getString(R.string.style_sidebar_auto);
-
+            String currentStyleName = sidebarStyle.equals("m3") ? getString(R.string.style_sidebar_m3) : sidebarStyle.equals("old") ? getString(R.string.style_sidebar_old) : getString(R.string.style_sidebar_auto);
             btnChangeSidebarStyle.setText(getString(R.string.setting_sidebar_ui_style) + " (" + currentStyleName + ")");
-
             btnChangeSidebarStyle.setOnClickListener(v -> {
-                String[] styles = { 
-                    getString(R.string.style_sidebar_auto),
-                    getString(R.string.style_sidebar_old),
-                    getString(R.string.style_sidebar_m3)
-                };
+                String[] styles = { getString(R.string.style_sidebar_auto), getString(R.string.style_sidebar_old), getString(R.string.style_sidebar_m3) };
                 int checkedItem = sidebarStyle.equals("old") ? 1 : sidebarStyle.equals("m3") ? 2 : 0;
-
                 new AlertDialog.Builder(this)
                     .setTitle(R.string.setting_sidebar_ui_style)
                     .setSingleChoiceItems(styles, checkedItem, (dialog, which) -> {
                         String selectedStyle = which == 1 ? "old" : which == 2 ? "m3" : "auto";
-                        if (!selectedStyle.equals(sidebarStyle)) {
-                            sp.edit().putString("sidebar_ui_style", selectedStyle).apply();
-                            dialog.dismiss();
-                            recreate();
-                        } else {
-                            dialog.dismiss();
-                        }
+                        sp.edit().putString("sidebar_ui_style", selectedStyle).apply();
+                        dialog.dismiss();
+                        recreate();
                     })
                     .setNegativeButton(R.string.cancel, null)
                     .show();
             });
         }
 
-        // 加载原有设置数据
-        if (etHandleWidth != null) etHandleWidth.setText(String.valueOf(sp.getInt("handle_width", 8)));
-        if (etHandleHeight != null) etHandleHeight.setText(String.valueOf(sp.getInt("handle_height", 120)));
-        if (etFavCardWidth != null) etFavCardWidth.setText(String.valueOf(sp.getInt("fav_card_width", 72)));
-        if (etFavCardHeight != null) etFavCardHeight.setText(String.valueOf(sp.getInt("fav_card_height", 400)));
-        if (etAllCardWidth != null) etAllCardWidth.setText(String.valueOf(sp.getInt("all_card_width", 200)));
-        if (etAllCardHeight != null) etAllCardHeight.setText(String.valueOf(sp.getInt("all_card_height", 400)));
-        if (etAllCardColumns != null) etAllCardColumns.setText(String.valueOf(sp.getInt("all_card_columns", 2)));
-        if (etCardSpacing != null) etCardSpacing.setText(String.valueOf(sp.getInt("card_spacing", 8)));
-        if (etBgColor != null) etBgColor.setText(sp.getString("bg_color", "#B31C1C1C"));
+        // 赋值逻辑
+        if (findViewById(R.id.etHandleWidth) != null) ((EditText) findViewById(R.id.etHandleWidth)).setText(String.valueOf(sp.getInt("handle_width", 8)));
+        if (findViewById(R.id.etHandleHeight) != null) ((EditText) findViewById(R.id.etHandleHeight)).setText(String.valueOf(sp.getInt("handle_height", 120)));
+        if (findViewById(R.id.etFavCardWidth) != null) ((EditText) findViewById(R.id.etFavCardWidth)).setText(String.valueOf(sp.getInt("fav_card_width", 72)));
+        if (findViewById(R.id.etFavCardHeight) != null) ((EditText) findViewById(R.id.etFavCardHeight)).setText(String.valueOf(sp.getInt("fav_card_height", 400)));
+        if (findViewById(R.id.etAllCardWidth) != null) ((EditText) findViewById(R.id.etAllCardWidth)).setText(String.valueOf(sp.getInt("all_card_width", 200)));
+        if (findViewById(R.id.etAllCardHeight) != null) ((EditText) findViewById(R.id.etAllCardHeight)).setText(String.valueOf(sp.getInt("all_card_height", 400)));
+        if (findViewById(R.id.etAllCardColumns) != null) ((EditText) findViewById(R.id.etAllCardColumns)).setText(String.valueOf(sp.getInt("all_card_columns", 2)));
+        if (findViewById(R.id.etCardSpacing) != null) ((EditText) findViewById(R.id.etCardSpacing)).setText(String.valueOf(sp.getInt("card_spacing", 8)));
+        if (findViewById(R.id.etBgColor) != null) ((EditText) findViewById(R.id.etBgColor)).setText(sp.getString("bg_color", "#B31C1C1C"));
         
         if (etWindowWidth != null) etWindowWidth.setText(String.valueOf(sp.getInt("window_width", 300)));
         if (etWindowHeight != null) etWindowHeight.setText(String.valueOf(sp.getInt("window_height", 450)));
@@ -199,7 +187,6 @@ public class SettingsActivity extends Activity {
             if (launchMode == 0) rgLaunchMode.check(R.id.rbFullscreen);
             else if (launchMode == 1) rgLaunchMode.check(R.id.rbDefaultWindow);
             else rgLaunchMode.check(R.id.rbCustomWindow);
-            
             updateCustomWindowVisibility();
             rgLaunchMode.setOnCheckedChangeListener((group, checkedId) -> updateCustomWindowVisibility());
         }
@@ -293,16 +280,16 @@ public class SettingsActivity extends Activity {
                     if (hiddenSb.length() > 0) hiddenSb.setLength(hiddenSb.length() - 1);
 
                     SharedPreferences.Editor editor = sp.edit();
-                    if (etHandleWidth != null) editor.putInt("handle_width", getSafeInt(etHandleWidth, 8));
-                    if (etHandleHeight != null) editor.putInt("handle_height", getSafeInt(etHandleHeight, 120));
+                    if (findViewById(R.id.etHandleWidth) != null) editor.putInt("handle_width", getSafeInt((EditText) findViewById(R.id.etHandleWidth), 8));
+                    if (findViewById(R.id.etHandleHeight) != null) editor.putInt("handle_height", getSafeInt((EditText) findViewById(R.id.etHandleHeight), 120));
                     if (seekTouchWidth != null) editor.putInt("touch_width", Math.max(seekTouchWidth.getProgress(), 8));
-                    if (etFavCardWidth != null) editor.putInt("fav_card_width", getSafeInt(etFavCardWidth, 72));
-                    if (etFavCardHeight != null) editor.putInt("fav_card_height", getSafeInt(etFavCardHeight, 400));
-                    if (etAllCardWidth != null) editor.putInt("all_card_width", getSafeInt(etAllCardWidth, 200));
-                    if (etAllCardHeight != null) editor.putInt("all_card_height", getSafeInt(etAllCardHeight, 400));
-                    if (etAllCardColumns != null) editor.putInt("all_card_columns", getSafeInt(etAllCardColumns, 2));
-                    if (etCardSpacing != null) editor.putInt("card_spacing", getSafeInt(etCardSpacing, 8));
-                    if (etBgColor != null) editor.putString("bg_color", etBgColor.getText().toString().isEmpty() ? "#B31C1C1C" : etBgColor.getText().toString());
+                    if (findViewById(R.id.etFavCardWidth) != null) editor.putInt("fav_card_width", getSafeInt((EditText) findViewById(R.id.etFavCardWidth), 72));
+                    if (findViewById(R.id.etFavCardHeight) != null) editor.putInt("fav_card_height", getSafeInt((EditText) findViewById(R.id.etFavCardHeight), 400));
+                    if (findViewById(R.id.etAllCardWidth) != null) editor.putInt("all_card_width", getSafeInt((EditText) findViewById(R.id.etAllCardWidth), 200));
+                    if (findViewById(R.id.etAllCardHeight) != null) editor.putInt("all_card_height", getSafeInt((EditText) findViewById(R.id.etAllCardHeight), 400));
+                    if (findViewById(R.id.etAllCardColumns) != null) editor.putInt("all_card_columns", getSafeInt((EditText) findViewById(R.id.etAllCardColumns), 2));
+                    if (findViewById(R.id.etCardSpacing) != null) editor.putInt("card_spacing", getSafeInt((EditText) findViewById(R.id.etCardSpacing), 8));
+                    if (findViewById(R.id.etBgColor) != null) editor.putString("bg_color", ((EditText) findViewById(R.id.etBgColor)).getText().toString().isEmpty() ? "#B31C1C1C" : ((EditText) findViewById(R.id.etBgColor)).getText().toString());
                     
                     editor.putInt("launch_mode", selectedMode);
                     if (etWindowWidth != null) editor.putInt("window_width", getSafeInt(etWindowWidth, 300));
@@ -456,7 +443,7 @@ public class SettingsActivity extends Activity {
         }
     }
 
-    private int getSafeInt(android.widget.EditText et, int defaultVal) {
+    private int getSafeInt(EditText et, int defaultVal) {
         if (et == null) return defaultVal;
         try {
             String s = et.getText().toString().trim();

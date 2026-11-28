@@ -61,31 +61,26 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.VH> {
         SharedPreferences sp = holder.itemView.getContext().getSharedPreferences("sidebar_settings", Context.MODE_PRIVATE);
         String style = sp.getString("sidebar_ui_style", "auto");
         
-        // 核心修复：判断当前是否处于深色模式
         boolean isDarkMode;
         if (style.equals("m3")) {
-            isDarkMode = false; // M3 强制浅色
+            isDarkMode = false;
         } else if (style.equals("old")) {
-            isDarkMode = true;  // 极客风强制深色
+            isDarkMode = true;
         } else {
-            // 同步系统：读取系统的深色模式状态
             int nightModeFlags = holder.itemView.getContext().getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
             isDarkMode = nightModeFlags == Configuration.UI_MODE_NIGHT_YES;
         }
         
-        // 根据深浅模式赋予文字颜色
         if (isDarkMode) {
-            holder.label.setTextColor(Color.parseColor("#EEEEEE")); // 深色背景用浅色字
+            holder.label.setTextColor(Color.parseColor("#EEEEEE"));
         } else {
-            holder.label.setTextColor(Color.parseColor("#1D1B20")); // 浅色背景用深色字
+            holder.label.setTextColor(Color.parseColor("#1D1B20"));
         }
         
-        // 点击启动
         holder.itemView.setOnClickListener(v -> {
             if (onLaunch != null) onLaunch.onClick(app);
         });
         
-        // 长按添加/移除
         holder.itemView.setOnLongClickListener(v -> {
             if (onToggleFavorite != null) {
                 onToggleFavorite.onClick(app);

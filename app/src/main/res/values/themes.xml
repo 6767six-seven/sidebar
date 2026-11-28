@@ -1,39 +1,40 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- 1. 极客暗黑风 (强制深色) -->
     <style name="Theme.Sidebar.Old" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="android:windowBackground">#121212</item>
         <item name="colorPrimary">#4CAF50</item>
-        <!-- 修复状态栏为透明 -->
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
+        <!-- M3 深色卡片底色 -->
+        <item name="colorSurface">#2B2930</item>
+        <item name="colorOnSurface">#FFFFFF</item>
     </style>
 
-    <!-- 2. Material 3 亮色 (强制白色) -->
+    <!-- 2. Material 3 强制浅色 (强制白底) -->
     <style name="Theme.Sidebar.M3" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">#4CAF50</item>
         <item name="android:windowBackground">#FFFBFE</item>
-        <!-- 修复状态栏为透明 -->
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
+        <!-- M3 浅色卡片底色（浅紫灰） -->
+        <item name="colorSurface">#F3EDF7</item>
+        <item name="colorOnSurface">#1D1B20</item>
     </style>
 
-    <!-- 3. 同步系统 (跟随手机深浅色) -->
+    <!-- 3. 同步系统 (跟随手机) -->
     <style name="Theme.Sidebar.Auto" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">#4CAF50</item>
-        <!-- 核心修复：强制状态栏透明，解决变绿问题 -->
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
     </style>
 
-    <!-- 首次启动语言选择页 (固定浅色) -->
+    <!-- 4. 语言选择页 -->
     <style name="Theme.Sidebar.Language" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">#4CAF50</item>
         <item name="android:windowBackground">#FFFBFE</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>

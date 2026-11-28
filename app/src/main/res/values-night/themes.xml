@@ -1,6 +1,44 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="Theme.App" parent="android:Theme.Material">
-        <item name="android:colorPrimary">@color/primary</item>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- 1. 极客暗黑风 (系统深色下的表现) -->
+    <style name="Theme.Sidebar.Old" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">#121212</item>
+        <item name="colorPrimary">#4CAF50</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="colorSurface">#2B2930</item>
+        <item name="colorOnSurface">#FFFFFF</item>
+    </style>
+
+    <!-- 2. Material 3 强制浅色 (即使系统是深色，这里也强制维持白底) -->
+    <style name="Theme.Sidebar.M3" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">#4CAF50</item>
+        <item name="android:windowBackground">#FFFBFE</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="colorSurface">#F3EDF7</item>
+        <item name="colorOnSurface">#1D1B20</item>
+    </style>
+
+    <!-- 3. 同步系统 (深色模式下的状态) -->
+    <style name="Theme.Sidebar.Auto" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#4CAF50</item>
+        <item name="android:windowBackground">#1E1E1E</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <!-- 深色下的卡片色 -->
+        <item name="colorSurface">#2B2930</item>
+        <item name="colorOnSurface">#E6E1E5</item>
+    </style>
+
+    <!-- 4. 首次启动语言选择页 (深色下的表现) -->
+    <style name="Theme.Sidebar.Language" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#4CAF50</item>
+        <item name="android:windowBackground">#1E1E1E</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>
