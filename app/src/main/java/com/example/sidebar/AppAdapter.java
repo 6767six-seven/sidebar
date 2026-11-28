@@ -2,6 +2,7 @@ package com.example.sidebar;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -58,17 +59,33 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.VH> {
         holder.label.setText(app.label);
         
         SharedPreferences sp = holder.itemView.getContext().getSharedPreferences("sidebar_settings", Context.MODE_PRIVATE);
-        String style = sp.getString("sidebar_ui_style", "old");
+        String style = sp.getString("sidebar_ui_style", "auto");
+        
+        // 核心修复：判断当前是否处于深色模式
+        boolean isDarkMode;
         if (style.equals("m3")) {
-            holder.label.setTextColor(Color.parseColor("#1D1B20"));
+            isDarkMode = false; // M3 强制浅色
+        } else if (style.equals("old")) {
+            isDarkMode = true;  // 极客风强制深色
         } else {
-            holder.label.setTextColor(Color.parseColor("#EEEEEE"));
+            // 同步系统：读取系统的深色模式状态
+            int nightModeFlags = holder.itemView.getContext().getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+            isDarkMode = nightModeFlags == Configuration.UI_MODE_NIGHT_YES;
         }
         
+        // 根据深浅模式赋予文字颜色
+        if (isDarkMode) {
+            holder.label.setTextColor(Color.parseColor("#EEEEEE")); // 深色背景用浅色字
+        } else {
+            holder.label.setTextColor(Color.parseColor("#1D1B20")); // 浅色背景用深色字
+        }
+        
+        // 点击启动
         holder.itemView.setOnClickListener(v -> {
             if (onLaunch != null) onLaunch.onClick(app);
         });
         
+        // 长按添加/移除
         holder.itemView.setOnLongClickListener(v -> {
             if (onToggleFavorite != null) {
                 onToggleFavorite.onClick(app);
