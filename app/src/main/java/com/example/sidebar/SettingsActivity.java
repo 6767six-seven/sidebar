@@ -9,7 +9,6 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.Configuration;
 import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -62,7 +61,7 @@ public class SettingsActivity extends Activity {
         super.onCreate(savedInstanceState);
         sp = getSharedPreferences("sidebar_settings", MODE_PRIVATE);
         
-        // 完美解决键盘压缩布局导致的白屏和尖角 Bug
+        // 完美解决键盘挤压布局导致的白屏和尖角 Bug
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
 
         String uiStyle = sp.getString("ui_style", "auto");
@@ -307,6 +306,13 @@ public class SettingsActivity extends Activity {
                 }
             });
         }
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        // 设置页横竖屏切换时直接重建，确保卡片颜色和布局不错乱
+        recreate();
     }
 
     private void restartMainActivity() {

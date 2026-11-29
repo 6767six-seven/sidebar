@@ -5,10 +5,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.view.View;
+import android.view.Window;
 import android.widget.Toast;
 import java.util.Locale;
 
@@ -33,7 +36,7 @@ public class MainActivity extends Activity {
 
         SharedPreferences sp = getSharedPreferences("sidebar_settings", MODE_PRIVATE);
         
-        // 自动应用主题
+        // 1. 应用主题
         String style = sp.getString("ui_style", "auto");
         if (style.equals("m3")) setTheme(R.style.Theme_Sidebar_M3);
         else if (style.equals("old")) setTheme(R.style.Theme_Sidebar_Old);
@@ -46,6 +49,9 @@ public class MainActivity extends Activity {
         }
 
         setContentView(R.layout.activity_main);
+
+        // 2. 初始化状态栏
+        updateSystemBarColor();
 
         findViewById(R.id.btnStart).setOnClickListener(v -> {
             if (!Settings.canDrawOverlays(this)) {
@@ -86,9 +92,48 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        // 屏幕旋转时，重新适配状态栏和导航栏颜色
+        updateSystemBarColor();
+    }
+
+    private void updateSystemBarColor() {
+        SharedPreferences sp = getSharedPreferences("sidebar_settings", MODE_PRIVATE);
+        String style = sp.getString("ui_style", "auto");
+        
+        boolean isDarkMode;
+        if (style.equals("m3")) {
+            isDarkMode = false;
+        } else if (style.equals("old")) {
+            isDarkMode = true;
+        } else {
+            int nightModeFlags = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+            isDarkMode = nightModeFlags == Configuration.UI_MODE_NIGHT_YES;
+        }
+
+        Window window = getWindow();
+        window.setStatusBarColor(Color.TRANSPARENT);
+        window.setNavigationBarColor(Color.TRANSPARENT);
+        
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            if (isDarkMode) {
+                // 深色模式：白色图标（清除亮色标志）
+                window.getDecorView().setSystemUiVisibility(0);
+            } else {
+                // 浅色模式：深色图标
+                window.getDecorView().setSystemUiVisibility(
+                        View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+            }
+        }
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         isGoingToSettings = false;
+        // 每次回到前台都重新检查一次颜色，以防用户在设置页切换了主题
+        updateSystemBarColor();
     }
 
     @Override

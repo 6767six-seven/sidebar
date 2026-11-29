@@ -60,7 +60,7 @@
 
     <!-- 侧边栏内部文字 -->
     <string name="sidebar_favorite">Fav</string>
-    <string name="sidebar_search_hint">🔍 Search...</string>
+    <string name="sidebar_search_hint">Search...</string>
     <string name="sidebar_running">Sidebar Running</string>
     <string name="sidebar_running_desc">Keep service alive</string>
 </resources>

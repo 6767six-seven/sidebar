@@ -19,21 +19,23 @@
         android:theme="@style/Theme.Sidebar.Auto"
         tools:ignore="MissingApplicationIcon">
 
-        <!-- 主界面 -->
+        <!-- 主界面：支持横竖屏但不重建 -->
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
-        <!-- 设置界面：关键加上 windowSoftInputMode="adjustPan" -->
+        <!-- 设置界面：支持横竖屏但不重建，并防止键盘挤压布局 -->
         <activity
             android:name=".SettingsActivity"
             android:exported="false"
-            android:windowSoftInputMode="adjustPan" />
+            android:windowSoftInputMode="adjustPan"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout" />
 
         <!-- 首次启动语言选择界面 -->
         <activity

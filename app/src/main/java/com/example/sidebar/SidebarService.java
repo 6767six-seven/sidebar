@@ -2,7 +2,6 @@ package com.example.sidebar;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
-import android.app.AlertDialog;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -11,15 +10,20 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.LauncherActivityInfo;
+import android.content.pm.LauncherApps;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.Process;
+import android.os.UserHandle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Gravity;
@@ -102,32 +106,45 @@ public class SidebarService extends Service {
         createHandle();
         createPanel();
 
-        new Thread(() -> {
-            allAppsList = loadLaunchableApps();
-            mainHandler.post(() -> {
-                isAppsLoaded = true;
-                if (rvAllApps != null && allAdapter != null) {
-                    refreshLists();
-                }
-            });
+        // 异步加载应用列表
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                allAppsList = loadLaunchableApps();
+                mainHandler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        isAppsLoaded = true;
+                        if (rvAllApps != null && allAdapter != null) {
+                            refreshLists();
+                        }
+                    }
+                });
+            }
         }).start();
 
-        prefListener = (sharedPreferences, key) -> {
-            loadSettings();
-            applySettingsToViews();
-            if ("hidden_apps".equals(key) || "sidebar_ui_style".equals(key)) {
-                refreshLists();
-            }
-            if ("app_language".equals(key)) {
-                new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                    Intent intent = new Intent(this, SidebarService.class);
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        startForegroundService(intent);
-                    } else {
-                        startService(intent);
-                    }
-                    stopSelf();
-                }, 300);
+        prefListener = new SharedPreferences.OnSharedPreferenceChangeListener() {
+            @Override
+            public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
+                loadSettings();
+                applySettingsToViews();
+                if ("hidden_apps".equals(key) || "sidebar_ui_style".equals(key)) {
+                    refreshLists();
+                }
+                if ("app_language".equals(key)) {
+                    new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            Intent intent = new Intent(SidebarService.this, SidebarService.class);
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                startForegroundService(intent);
+                            } else {
+                                startService(intent);
+                            }
+                            stopSelf();
+                        }
+                    }, 300);
+                }
             }
         };
         sp.registerOnSharedPreferenceChangeListener(prefListener);
@@ -196,7 +213,8 @@ public class SidebarService extends Service {
                 cardBgColor = Color.parseColor(bgColorStr);
                 textColor = Color.WHITE;
             } else {
-                cardBgColor = Color.parseColor("#CCFFFFFF");
+                // 保持 80% 透明度的 M3 底色
+                cardBgColor = Color.parseColor("#CCFEF7FF");
                 textColor = Color.parseColor("#1D1B20");
             }
 
@@ -699,74 +717,13 @@ public class SidebarService extends Service {
             } else {
                 String result = ShizukuShellHelper.launchCustomFreeform(SidebarService.this, app.packageName);
                 if (result != null) {
-                    new Handler(Looper.getMainLooper()).post(() -> showFallbackDialog(app, result));
+                    new Handler(Looper.getMainLooper()).post(() -> {
+                        showToast("自定义小窗失败，已尝试全屏启动\n" + result);
+                    });
+                    ShizukuShellHelper.launchFullscreen(SidebarService.this, app.packageName);
                 }
             }
         }).start();
-    }
-    
-    private void showFallbackDialog(AppInfo app, String errorMsg) {
-        String style = sp.getString("sidebar_ui_style", "auto");
-        boolean isDarkMode;
-        if (style.equals("m3")) isDarkMode = false;
-        else if (style.equals("old")) isDarkMode = true;
-        else {
-            int nightModeFlags = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-            isDarkMode = nightModeFlags == Configuration.UI_MODE_NIGHT_YES;
-        }
-
-        AlertDialog.Builder builder = new AlertDialog.Builder(this, isDarkMode ? 
-                android.R.style.Theme_DeviceDefault_Dialog_Alert : 
-                android.R.style.Theme_DeviceDefault_Light_Dialog_Alert);
-        
-        builder.setTitle("小窗启动失败");
-        builder.setMessage("当前应用不支持自定义大小的小窗。\n错误信息：" + errorMsg);
-        
-        builder.setPositiveButton("默认小窗", (dialog, which) -> {
-            new Thread(() -> {
-                String res = ShizukuShellHelper.launchDefaultFreeform(SidebarService.this, app.packageName);
-                if (res != null) showToast("默认小窗也失败了\n" + res);
-            }).start();
-        });
-        
-        builder.setNeutralButton("全屏启动", (dialog, which) -> {
-            new Thread(() -> {
-                String res = ShizukuShellHelper.launchFullscreen(SidebarService.this, app.packageName);
-                if (res != null) showToast("全屏启动失败\n" + res);
-            }).start();
-        });
-        
-        builder.setNegativeButton("取消", (dialog, which) -> dialog.dismiss());
-
-        AlertDialog dialog = builder.create();
-        
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);
-            
-            GradientDrawable bgDrawable = new GradientDrawable();
-            // 强制使用浅色 M3 底色 #FEF7FF，或者深色模式的 #333333
-            bgDrawable.setColor(isDarkMode ? Color.parseColor("#333333") : Color.parseColor("#FEF7FF"));
-            bgDrawable.setCornerRadius(16 * dp);
-            bgDrawable.setStroke((int) (1 * dp), Color.parseColor(isDarkMode ? "#555555" : "#CAC4D0"));
-            dialog.getWindow().setBackgroundDrawable(bgDrawable);
-            
-            dialog.setOnShowListener(d -> {
-                int titleId = getResources().getIdentifier("alertTitle", "id", "android");
-                if (titleId > 0) {
-                    TextView titleView = dialog.findViewById(titleId);
-                    if (titleView != null) titleView.setTextColor(isDarkMode ? Color.WHITE : Color.BLACK);
-                }
-                int textId = android.R.id.message;
-                TextView textView = dialog.findViewById(textId);
-                if (textView != null) textView.setTextColor(isDarkMode ? Color.LTGRAY : Color.DKGRAY);
-                
-                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(isDarkMode ? Color.parseColor("#81C784") : Color.parseColor("#4CAF50"));
-                dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setTextColor(isDarkMode ? Color.parseColor("#81C784") : Color.parseColor("#4CAF50"));
-                dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(isDarkMode ? Color.parseColor("#81C784") : Color.parseColor("#4CAF50"));
-            });
-        }
-        
-        dialog.show();
     }
 
     private void showToast(String msg) {
@@ -774,12 +731,56 @@ public class SidebarService extends Service {
     }
 
     private List<AppInfo> loadLaunchableApps() {
-        PackageManager pm = getPackageManager();
-        Intent intent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
         List<AppInfo> apps = new ArrayList<>();
-        for (android.content.pm.ResolveInfo ri : pm.queryIntentActivities(intent, 0)) {
-            apps.add(new AppInfo(ri.activityInfo.packageName, ri.loadLabel(pm).toString(), ri.loadIcon(pm)));
+        PackageManager pm = getPackageManager();
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            try {
+                LauncherApps launcherApps = (LauncherApps) getSystemService(Context.LAUNCHER_APPS_SERVICE);
+                if (launcherApps != null) {
+                    UserHandle user = Process.myUserHandle();
+                    List<LauncherActivityInfo> activities = launcherApps.getActivityList(null, user);
+                    
+                    for (LauncherActivityInfo info : activities) {
+                        String pkgName = info.getComponentName().getPackageName();
+                        Drawable icon;
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                            icon = info.getBadgedIcon(0); 
+                        } else {
+                            icon = info.getIcon(0);
+                        }
+                        String label = info.getLabel().toString();
+
+                        boolean isDuplicate = false;
+                        for (AppInfo a : apps) {
+                            if (a.packageName.equals(pkgName)) {
+                                isDuplicate = true;
+                                break;
+                            }
+                        }
+                        
+                        if (!isDuplicate) {
+                            apps.add(new AppInfo(pkgName, label, icon));
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
         }
+
+        if (apps.isEmpty()) {
+            Intent intent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+            List<android.content.pm.ResolveInfo> resolveInfos = pm.queryIntentActivities(intent, 0);
+            for (android.content.pm.ResolveInfo ri : resolveInfos) {
+                apps.add(new AppInfo(
+                        ri.activityInfo.packageName,
+                        ri.loadLabel(pm).toString(),
+                        ri.loadIcon(pm)
+                ));
+            }
+        }
+
         Collections.sort(apps, (a, b) -> a.label.compareToIgnoreCase(b.label));
         return apps;
     }

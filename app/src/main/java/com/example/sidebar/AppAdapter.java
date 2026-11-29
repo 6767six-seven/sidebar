@@ -55,9 +55,12 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.VH> {
     @Override
     public void onBindViewHolder(@NonNull VH holder, int position) {
         AppInfo app = items.get(position);
+        
+        // 获取并渲染应用图标
         holder.icon.setImageDrawable(app.icon);
         holder.label.setText(app.label);
         
+        // 根据当前深浅模式渲染文字颜色
         SharedPreferences sp = holder.itemView.getContext().getSharedPreferences("sidebar_settings", Context.MODE_PRIVATE);
         String style = sp.getString("sidebar_ui_style", "auto");
         
@@ -72,15 +75,17 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.VH> {
         }
         
         if (isDarkMode) {
-            holder.label.setTextColor(Color.parseColor("#EEEEEE"));
+            holder.label.setTextColor(Color.parseColor("#EEEEEE")); // 深色模式用浅色字
         } else {
-            holder.label.setTextColor(Color.parseColor("#1D1B20"));
+            holder.label.setTextColor(Color.parseColor("#1D1B20")); // 浅色模式用深色字
         }
         
+        // 点击启动应用
         holder.itemView.setOnClickListener(v -> {
             if (onLaunch != null) onLaunch.onClick(app);
         });
         
+        // 长按添加/移除常用
         holder.itemView.setOnLongClickListener(v -> {
             if (onToggleFavorite != null) {
                 onToggleFavorite.onClick(app);

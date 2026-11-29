@@ -60,7 +60,7 @@
     
     <!-- 侧边栏内部文字 -->
     <string name="sidebar_favorite">常用</string>
-    <string name="sidebar_search_hint">🔍 搜索...</string>
+    <string name="sidebar_search_hint">搜索...</string>
     <string name="sidebar_running">侧边栏运行中</string>
     <string name="sidebar_running_desc">确保服务不被系统清理</string>
 </resources>
